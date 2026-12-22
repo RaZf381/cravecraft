@@ -15,7 +15,7 @@ export default async function handler(req: Request) {
   try {
     const ai = new GoogleGenAI({ apiKey: key })
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: `Create a simple dish for a ${body.mood} craving using every ingredient in this list and no others: ${body.ingredients.join(', ')}. Water and cooking oil are allowed. Reply with JSON only using exactly these fields: name as a short playful string, tip as one useful string, steps as exactly three short strings, and why as one sentence. Cook eggs fully and avoid unsafe instructions.`,
       config: { responseMimeType: 'application/json', temperature: .7, maxOutputTokens: 768 },
     })
