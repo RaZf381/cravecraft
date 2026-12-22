@@ -4,9 +4,9 @@ import type {Game,Mood,Move,TossGrade} from './game'
 
 type Rhythm={period:number;goodStart:number;goodEnd:number;perfectStart:number;perfectEnd:number}
 const rhythms:Record<Mood,Rhythm>={
-  sweet:{period:2700,goodStart:30,goodEnd:70,perfectStart:44,perfectEnd:56},
-  savory:{period:2800,goodStart:31,goodEnd:71,perfectStart:46,perfectEnd:58},
-  spicy:{period:2900,goodStart:32,goodEnd:72,perfectStart:48,perfectEnd:60},
+  sweet:{period:2700,goodStart:34,goodEnd:66,perfectStart:45,perfectEnd:55},
+  savory:{period:2800,goodStart:35,goodEnd:67,perfectStart:47,perfectEnd:57},
+  spicy:{period:2900,goodStart:36,goodEnd:68,perfectStart:49,perfectEnd:59},
 }
 type TimingWindow={goodStart:number;goodEnd:number;perfectStart:number;perfectEnd:number}
 function timingWindow(rhythm:Rhythm,actions:number,rested:boolean,assisted:boolean):TimingWindow{
