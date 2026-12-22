@@ -13,7 +13,14 @@ export default async function handler(req: Request) {
   const key = Netlify.env.get('GEMINI_API_KEY')
   if (!key) return Response.json({ error: 'Chef not configured' }, { status: 503 })
   try {
-    const ai = new GoogleGenAI({ apiKey: key })
+    const ai = new GoogleGenAI({
+      apiKey: key,
+      httpOptions: {
+        apiVersion: 'v1beta',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        timeout: 11000,
+      },
+    })
     const response = await ai.models.generateContent({
       model: 'gemini-flash-lite-latest',
       contents: `Create a simple dish for a ${body.mood} craving using every ingredient in this list and no others: ${body.ingredients.join(', ')}. Water and cooking oil are allowed. Give it a playful name, three concise practical steps, one useful tip, and one sentence explaining how it satisfies the craving. Quote no game statistics. Cook eggs fully and avoid unsafe instructions.`,
