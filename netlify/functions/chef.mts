@@ -7,7 +7,7 @@ const responseSchema = {
   properties: {
     name: { type: 'STRING' },
     tip: { type: 'STRING' },
-    steps: { type: 'ARRAY', items: { type: 'STRING' }, minItems: 3, maxItems: 3 },
+    steps: { type: 'ARRAY', items: { type: 'STRING' } },
     why: { type: 'STRING' },
   },
   required: ['name', 'tip', 'steps', 'why'],
@@ -31,7 +31,7 @@ export default async function handler(req: Request) {
       }),
       signal: AbortSignal.timeout(11000),
     })
-    if (!response.ok) throw new Error(`Gemini HTTP ${response.status}`)
+    if (!response.ok) throw new Error(`Gemini HTTP ${response.status}: ${(await response.text()).slice(0, 180)}`)
     const envelope = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> }
     const text = envelope.candidates?.[0]?.content?.parts?.[0]?.text
     if (!text) throw new Error('Empty response')
