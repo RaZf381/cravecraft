@@ -58,7 +58,7 @@ export function startCooking(g:Game):Game {
   if(g.phase!=='pantry'||g.basket.length<2) return g
   return {...g,phase:'cook',notes:['Ingredients gathered. Prep, control the pan, season, and plate.',...g.notes]}
 }
-export function move(g:Game,m:Move):Game {
+export function move(g:Game,m:Move,grade:'Perfect'|'Early'|'Late'='Perfect'):Game {
   if(g.phase!=='cook') return g
   if(m==='plate') return finish(g,'You plated your improvised dish.')
   const cost={prep:6,heat:7,cool:4,season:4}[m]
@@ -67,10 +67,10 @@ export function move(g:Game,m:Move):Game {
   let note=''
   if(m==='prep'){ next.prep=Math.min(100,g.prep+50); note=g.prep>=50?'Extra prep buys a little more control.':'Clean cuts. Your next sizzle cooks more evenly.' }
   if(m==='heat'){
-    next.heat=Math.min(100,g.heat+32)
+    next.heat=Math.min(100,g.heat+(grade==='Late'?45:grade==='Early'?18:g.mood==='sweet'?24:32))
     const overheat=next.heat>75
-    next.cooked=Math.min(100,g.cooked+(overheat?12:g.prep>=50?40:24))
-    if(overheat) next.scorched+=1
+    next.cooked=Math.min(100,g.cooked+(overheat?12:grade==='Perfect'?42:grade==='Early'?14:21))
+    if(overheat || grade==='Late') next.scorched+=1
     note=overheat?'That sizzle scorched the dish. Rest the pan to stop further damage.':'Good sizzle. Watch the heat before you go again.'
   }
   if(m==='cool'){ next.heat=Math.max(0,g.heat-42); note='Pan rested. You have room for another sizzle.' }
