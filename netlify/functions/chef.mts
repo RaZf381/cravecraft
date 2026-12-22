@@ -26,7 +26,7 @@ export default async function handler(req: Request) {
   } catch (error) {
     const status = typeof error === 'object' && error !== null && 'status' in error ? error.status : undefined
     console.error('Chef generation failed', typeof status === 'number' ? status : error instanceof Error ? error.message : 'invalid response')
-    return Response.json({ error: 'Chef unavailable' }, { status: 502 })
+    return Response.json({ error: 'Chef unavailable', detail: error instanceof Error ? error.message.slice(0, 240) : 'Unknown provider error' }, { status: 502 })
   }
 }
 
