@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Cravecraft maker mark</title>
+  <desc id="desc">A warm orange bowl with rising steam and a sparkle on a deep green field.</desc>
+  <rect width="128" height="128" rx="30" fill="#17251f"/>
+  <circle cx="64" cy="64" r="49" fill="#274338" stroke="#ffb36d" stroke-width="3"/>
+  <path d="M34 62h60l-5 22c-2 9-11 15-25 15S41 93 39 84z" fill="#ff9e5d"/>
+  <path d="M39 63c4 9 13 14 25 14s21-5 25-14" fill="none" stroke="#ffe0a7" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 50c-7-8 4-12-1-20M64 50c-7-9 5-13-1-22M80 50c-7-8 4-12-1-20" fill="none" stroke="#d7f0d0" stroke-width="5" stroke-linecap="round"/>
+  <path d="m91 28 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe6a9"/>
+  <circle cx="48" cy="86" r="3" fill="#ffe6a9"/>
+  <circle cx="80" cy="87" r="3" fill="#ffe6a9"/>
+</svg>

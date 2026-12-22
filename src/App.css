@@ -39,6 +39,7 @@ button:focus-visible{outline:3px solid #fff3d4;outline-offset:3px;position:relat
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+.logo>span{display:none}.logo>img{display:block;width:32px;height:32px;border-radius:9px;box-shadow:0 2px 8px #0005}
 .timetrack{height:24px;border:2px solid #839889;background:#33433a;position:relative;margin:24px 4px 8px;border-radius:5px}.timetrack i{position:absolute;height:100%;background:#76be83}.timetrack div{position:absolute;top:-5px;bottom:-5px;width:5px;background:white;box-shadow:0 0 0 2px #18221e;border-radius:2px}.serving{position:fixed;inset:0;z-index:20;border:0;width:100%;height:100%;background:#102019da;backdrop-filter:blur(12px);color:#fff0d4;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;cursor:pointer}.serving strong{font-size:clamp(50px,10vw,100px);color:#ffc080}.serving svg{width:min(65vw,480px);max-height:40vh;animation:serve-in .55s ease-out}.serving b{font-size:32px}@keyframes serve-in{from{transform:translateY(50px) scale(.65) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.serving svg{animation:none}}
 .serving{overflow-y:auto;padding:24px 18px}
 .serving-kicker{color:#a1edbc;font:11px 'DM Mono';letter-spacing:.18em}
