@@ -14,12 +14,33 @@ export default async function handler(req: Request) {
   if (!key) return Response.json({ error: 'Chef not configured' }, { status: 503 })
   try {
     const ai = new GoogleGenAI({ apiKey: key })
-    const response = await ai.models.generateContent({ model: 'gemini-flash-latest', contents: `You are an inventive but practical home cook. Create a safe, simple edible dish for a ${body.mood} craving using ONLY these ingredients: ${body.ingredients.join(', ')}. Basic water and cooking oil are allowed. Pan heat in the game was ${body.heat}/100. Return JSON with name (short playful dish name), tip (one useful cooking tip), steps (exactly three short practical steps), and why (one sentence explaining how these limited ingredients solve the craving). Avoid raw egg or unsafe cooking guidance.`, config: { responseMimeType: 'application/json', temperature: .7 } })
+    const response = await ai.models.generateContent({
+      model: 'gemini-flash-lite-latest',
+      contents: `Create a simple dish for a ${body.mood} craving using every ingredient in this list and no others: ${body.ingredients.join(', ')}. Water and cooking oil are allowed. Give it a playful name, three concise practical steps, one useful tip, and one sentence explaining how it satisfies the craving. Quote no game statistics. Cook eggs fully and avoid unsafe instructions.`,
+      config: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            tip: { type: 'string' },
+            steps: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 3 },
+            why: { type: 'string' },
+          },
+          required: ['name', 'tip', 'steps', 'why'],
+        },
+        maxOutputTokens: 1536,
+      },
+    })
     if (!response.text) throw new Error('Empty response')
     const data = JSON.parse(response.text) as Record<string, unknown>
     if (typeof data.name !== 'string' || typeof data.tip !== 'string' || typeof data.why !== 'string' || !Array.isArray(data.steps) || data.steps.length !== 3 || !data.steps.every(x => typeof x === 'string')) throw new Error('Invalid response')
     return Response.json({ name: data.name.slice(0,70), tip: data.tip.slice(0,200), steps: data.steps.map((x: string) => x.slice(0,220)), why: data.why.slice(0,240) })
-  } catch (error) { console.error('Chef generation failed', error instanceof Error ? error.message : 'Unknown error'); return Response.json({ error: 'Chef unavailable' }, { status: 502 }) }
+  } catch (error) {
+    const status = typeof error === 'object' && error !== null && 'status' in error ? error.status : undefined
+    console.error('Chef generation failed', typeof status === 'number' ? status : 'invalid response')
+    return Response.json({ error: 'Chef unavailable' }, { status: 502 })
+  }
 }
 
 export const config: Config = { path: '/api/chef' }

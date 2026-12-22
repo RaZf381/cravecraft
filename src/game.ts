@@ -1,8 +1,8 @@
 export type Mood = 'savory' | 'sweet' | 'spicy'
 export type Ingredient = { id:string; name:string; emoji:string; tags:Mood[]; kind:'base'|'protein'|'fresh'|'flavor'; points:number }
 export type Phase = 'intro'|'pantry'|'cook'|'result'
-export type Move = 'prep'|'heat'|'season'|'plate'
-export type Game = { phase:Phase; mood:Mood; pantry:Ingredient[]; basket:Ingredient[]; time:number; hunger:number; heat:number; prep:number; cooked:number; seasoned:number; score:number; notes:string[]; moves:Move[]; ai?:ChefIdea; aiLoading:boolean; aiError:boolean }
+export type Move = 'prep'|'heat'|'cool'|'season'|'plate'
+export type Game = { phase:Phase; mood:Mood; pantry:Ingredient[]; basket:Ingredient[]; time:number; hunger:number; heat:number; prep:number; cooked:number; seasoned:number; scorched:number; score:number; notes:string[]; moves:Move[]; ai?:ChefIdea; aiLoading:boolean; aiError:boolean }
 export type ChefIdea = { name:string; tip:string; steps:string[]; why:string }
 export const ingredients:Ingredient[] = [
   {id:'bread',name:'Bread',emoji:'🍞',tags:['savory','sweet'],kind:'base',points:8},
@@ -22,15 +22,27 @@ export const ingredients:Ingredient[] = [
   {id:'milk',name:'Milk',emoji:'🥛',tags:['sweet'],kind:'base',points:7},
 ]
 const pick=<T,>(array:T[])=>array[Math.floor(Math.random()*array.length)]
+export const orders = {
+  savory: { title: 'After-class comfort', objective: 'Use a savory base and finish at least 75% cooked.', target: 75 },
+  sweet: { title: 'Midnight sweet tooth', objective: 'Use sweet fruit and keep the pan at 65% heat or lower.', target: 30 },
+  spicy: { title: 'Evening heat rush', objective: 'Use a spicy seasoning and finish at least 60% cooked.', target: 60 },
+}
+export function orderComplete(g: Game) {
+  const requiredKind = g.mood === 'savory' ? 'base' : g.mood === 'sweet' ? 'fresh' : 'flavor'
+  return g.cooked >= orders[g.mood].target && g.basket.some(item => item.kind === requiredKind && item.tags.includes(g.mood)) &&
+    (g.mood !== 'sweet' || g.heat <= 65) && (g.mood !== 'spicy' || g.seasoned > 0)
+}
 export function newGame():Game {
   const mood=pick<Mood>(['savory','sweet','spicy'])
-  const preferred=ingredients.filter(x=>x.tags.includes(mood)).sort(()=>Math.random()-.5).slice(0,5)
+  const requiredKind = mood === 'savory' ? 'base' : mood === 'sweet' ? 'fresh' : 'flavor'
+  const anchor = pick(ingredients.filter(item => item.kind === requiredKind && item.tags.includes(mood)))
+  const preferred=[anchor,...ingredients.filter(x=>x!==anchor && x.tags.includes(mood)).sort(()=>Math.random()-.5).slice(0,4)]
   const extras=ingredients.filter(x=>!preferred.includes(x)).sort(()=>Math.random()-.5).slice(0,3)
-  return {phase:'intro',mood,pantry:[...preferred,...extras].sort(()=>Math.random()-.5),basket:[],time:90,hunger:18,heat:0,prep:0,cooked:0,seasoned:0,score:0,notes:['The craving hits. The pantry is all you have.'],moves:[],aiLoading:false,aiError:false}
+  return {phase:'intro',mood,pantry:[...preferred,...extras].sort(()=>Math.random()-.5),basket:[],time:90,hunger:18,heat:0,prep:0,cooked:0,seasoned:0,scorched:0,score:0,notes:['The craving hits. The pantry is all you have.'],moves:[],aiLoading:false,aiError:false}
 }
 export function tick(g:Game):Game {
   if(g.phase!=='pantry'&&g.phase!=='cook') return g
-  const time=Math.max(0,g.time-1), hunger=Math.min(100,g.hunger+1)
+  const time=Math.max(0,g.time-1), hunger=Math.min(100,Math.round(18+(90-time)*.91))
   if(time===0||hunger===100) return finish({...g,time,hunger},'Time ran out. You plated what you could.')
   return {...g,time,hunger}
 }
@@ -49,12 +61,20 @@ export function startCooking(g:Game):Game {
 export function move(g:Game,m:Move):Game {
   if(g.phase!=='cook') return g
   if(m==='plate') return finish(g,'You plated your improvised dish.')
-  const cost=m==='prep'?7:m==='heat'?9:5
-  let next={...g,time:Math.max(0,g.time-cost),hunger:Math.min(100,g.hunger+cost),moves:[...g.moves,m]}
+  const cost={prep:6,heat:7,cool:4,season:4}[m]
+  const time=Math.max(0,g.time-cost)
+  let next={...g,time,hunger:Math.min(100,Math.round(18+(90-time)*.91)),moves:[...g.moves,m]}
   let note=''
-  if(m==='prep'){ next.prep=Math.min(100,g.prep+34); note='You prepped the ingredients so they cook evenly.' }
-  if(m==='heat'){ next.heat=Math.min(100,g.heat+34); next.cooked=Math.min(100,g.cooked+(g.prep>=30?42:26)); note=next.heat>75?'The pan is too hot. Food is starting to burn.':'The pan sizzles. The dish is coming together.' }
-  if(m==='season'){ next.seasoned=Math.min(100,g.seasoned+50); note='You adjusted the flavor with what was on hand.' }
+  if(m==='prep'){ next.prep=Math.min(100,g.prep+50); note=g.prep>=50?'Extra prep buys a little more control.':'Clean cuts. Your next sizzle cooks more evenly.' }
+  if(m==='heat'){
+    next.heat=Math.min(100,g.heat+32)
+    const overheat=next.heat>75
+    next.cooked=Math.min(100,g.cooked+(overheat?12:g.prep>=50?40:24))
+    if(overheat) next.scorched+=1
+    note=overheat?'That sizzle scorched the dish. Rest the pan to stop further damage.':'Good sizzle. Watch the heat before you go again.'
+  }
+  if(m==='cool'){ next.heat=Math.max(0,g.heat-42); note='Pan rested. You have room for another sizzle.' }
+  if(m==='season'){ next.seasoned=Math.min(100,g.seasoned+(g.cooked>=30?65:30)); note=g.cooked>=30?'You tasted the dish and balanced the flavor.':'Early seasoning helped a little. Taste again once it cooks.' }
   next.notes=[note,...g.notes].slice(0,4)
   if(next.time===0||next.hunger===100) return finish(next,'The craving won the race to the plate.')
   return next
@@ -62,9 +82,10 @@ export function move(g:Game,m:Move):Game {
 export function score(g:Game):number {
   const match=g.basket.reduce((n,x)=>n+(x.tags.includes(g.mood)?x.points:2),0)
   const variety=new Set(g.basket.map(x=>x.kind)).size*5
-  const technique=Math.min(g.prep,34)*.3+Math.min(g.cooked,84)*.35+Math.min(g.seasoned,50)*.25
-  const burn=Math.max(0,g.heat-75)*1.4
-  return Math.max(0,Math.round(match+variety+technique+g.time*.12-burn-g.hunger*.2))
+  if(g.basket.length<2 || g.moves.length===0) return 0
+  const technique=g.prep*.12+Math.min(g.cooked,orders[g.mood].target+10)*.30+Math.min(g.seasoned,65)*.20
+  const burn=g.scorched*19+Math.max(0,g.cooked-orders[g.mood].target-20)*.45
+  return Math.max(0,Math.round(match+variety+technique+(orderComplete(g)?20:0)+g.time*.15-burn-g.hunger*.18))
 }
 export function finish(g:Game,note:string):Game { return {...g,phase:'result',score:score(g),notes:[note,...g.notes].slice(0,4)} }
 export function fallbackIdea(g:Game):ChefIdea {
