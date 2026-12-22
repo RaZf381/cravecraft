@@ -256,21 +256,21 @@ type ServingPresentation={name:string;accent:string;silhouette:DishSilhouette;to
 const servingPresentations:Record<DishType,ServingPresentation>={
   noodles:{
     name:'Noodle bowl',accent:'#ffc16d',silhouette:'bowl',toppingSize:1,
-    shape:['                ','                ','                ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
-    toppings:['                ','      g   o     ','    g       g   ','        o       ','   g         g  ','                ','      o         ','                ','                ','                ','                ','                ','                '],
-    strands:['M7 9h2v-1h3v1h3v-1h3v1h4','M6 12h3v-1h4v1h4v-1h3v1h4','M8 15h3v-1h3v1h4v-1h3v1h3','M10 18h3v-1h3v1h4v-1h3'],
-    colors:{r:'#ef9956',b:'#b64031',s:'#563d35',n:'#bd552e',y:'#ffd15f',g:'#77a75c',o:'#eb7040'},effects:['steam'],
+    shape:['                ','      rrrrr     ','   rrrrrrrrrr   ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
+    toppings:['                ','      g   o     ','    g  y  y  g  ','   y  o   o  y  ','    y  ggg  y   ','      o   o     ','       ggg      ','                ','                ','                ','                ','                ','                '],
+    strands:['M6 10h3v-1h3v2h3v-1h4v2h3','M5 12h3v2h3v-2h3v2h4v-2h4','M7 15h3v-2h3v3h4v-3h3v2h3','M9 18h3v-2h3v3h4v-3h3v2h3'],
+    colors:{r:'#e98b4e',b:'#9f392f',s:'#4a302b',n:'#d46b2f',y:'#ffd45c',g:'#7eaa58',o:'#e9653e'},effects:['steam'],
   },
   rice:{
     name:'Rice bowl',accent:'#f3dcab',silhouette:'bowl',toppingSize:1,
-    shape:['                ','                ','                ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
-    toppings:['                ','     w  w       ','   wwww www     ','  ww wwww ww    ',' wwwwwwwwwwww   ','  ww gwwww ww   ','   wwww www     ','    ww wwww     ','                ','                ','                ','                ','                '],
-    colors:{r:'#e9c783',b:'#b88d55',s:'#62523b',w:'#fff4dc',g:'#76a85b',y:'#f0cf84'},effects:['steam'],
+    shape:['      rrrr      ','    rrrrrrrr    ','   rrrrrrrrrr   ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
+    toppings:['      w  w      ','    w  w  w w    ','   ww  wwww  w   ','  w  www  ww  w  ','   w gwwww g w   ','    ww  y  ww    ','      gggg       ','                ','                ','                ','                ','                ','                '],
+    colors:{r:'#fff1cf',b:'#c99555',s:'#63452e',w:'#fff9e8',g:'#79a95b',y:'#e8bd62'},effects:['steam'],
   },
   toast:{
     name:'Pantry sandwich',accent:'#ffc36c',silhouette:'sandwich',toppingSize:2,
     shape:['                ','   tttttttttt   ','  tyywwyyyyyt   ',' tyywwyyyyyyyt  ',' tyywwyyyyyyyt  ','  ttttttttttt   ','  ddddddddddd   ','  ttttttttttt   ',' tyybbbbbbbbyt  ',' tyybbbbbbbbyt  ','  tyyyyyyyyyt   ','   ttttttttt    ','    ddddddd     '],
-    toppings:['                ','                ','                ','                ','                ','                ','  ggopppggg     ','  ggopppoggg    ','                ','                ','                ','                ','                '],
+    toppings:['                ','                ','  wwwwwwwwww    ','  gggggggggg    ','  oooooopppp    ','  gggggggggg    ','  yyyyyyyyyy    ','                ','                ','                ','                ','                ','                '],
     colors:{t:'#a55b32',y:'#e8ae60',w:'#ffe2a1',d:'#574135',b:'#72a456',g:'#6c9b4d',o:'#df6744',p:'#d47c83'},effects:['golden-glow','settle'],
   },
   egg:{
@@ -281,9 +281,9 @@ const servingPresentations:Record<DishType,ServingPresentation>={
   },
   sweet:{
     name:'Sweet bowl',accent:'#ef9bb0',silhouette:'bowl',toppingSize:2,
-    shape:['                ','                ','                ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
-    toppings:['                ','      g         ','     wwwwww     ','   wwwwwwwwww   ','  wwwwwwwwwwww  ','  wwppwwyywwww  ','   wpppwwyyyw   ','    wppwwyy     ','      ppyy      ','                ','                ','                ','                '],
-    colors:{r:'#eaa5ad',b:'#754557',s:'#563344',p:'#e87999',y:'#f6d06f',w:'#fff3df',g:'#7fa65d'},effects:['sparkle'],
+    shape:['                ','      rrrr      ','    rrrrrrrr    ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
+    toppings:['      gggg      ','    wwwwwwww    ','   wwwpppwww    ','  wwppppppww    ','  wwyyppyyww    ','   wppyyppw     ','    gggggg      ','      ppyy      ','                ','                ','                ','                ','                '],
+    colors:{r:'#f2b6c3',b:'#8c4c65',s:'#5d3047',p:'#e87999',y:'#f6d06f',w:'#fff3df',g:'#86b66c'},effects:['sparkle'],
   },
   skillet:{
     name:'Pantry skillet',accent:'#ed9864',silhouette:'pan',toppingSize:2,
@@ -293,9 +293,9 @@ const servingPresentations:Record<DishType,ServingPresentation>={
   },
   chilled:{
     name:'Chilled yogurt bowl',accent:'#b5baff',silhouette:'bowl',toppingSize:2,
-    shape:['                ','                ','                ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
-    toppings:['                ','     wwwwww     ','   wwwwwwwwww   ','  wwwwwwwwwwww  ','  wwwwwbwwpwww  ','   wwwwwwwwww   ','    wwwwgwww    ','      www       ','                ','                ','                ','                ','                '],
-    colors:{r:'#bbc2e6',b:'#777aa7',s:'#55577f',w:'#f5f4ff',p:'#d881a8',g:'#8ab8a0',y:'#f2d18a'},effects:['cool-sparkle'],
+    shape:['                ','      rrrr      ','    rrrrrrrr    ','  rrrrrrrrrrrr  ','  bbbbbbbbbbbb  ','   bbbbbbbbbb   ','   bbbbbbbbbb   ','    bbbbbbbb    ','     bbbbbb     ','     ssssss     ','                ','                ','                '],
+    toppings:['      www       ','    wwwwwwww    ','   wwwwwwwwww   ','  wwwwwwwwwwww  ','  wwwbwwpwww    ','   wwwwwwww     ','    wwgwww      ','      ppyy      ','                ','                ','                ','                ','                '],
+    colors:{r:'#cbd2ff',b:'#858bc1',s:'#555a8a',w:'#f5f4ff',p:'#d881a8',g:'#8ab8a0',y:'#f2d18a'},effects:['cool-sparkle'],
   },
 }
 function servingType(game:Game):DishType{
