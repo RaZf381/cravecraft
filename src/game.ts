@@ -2,7 +2,8 @@ export type Mood = 'savory' | 'sweet' | 'spicy'
 export type Ingredient = { id:string; name:string; emoji:string; tags:Mood[]; kind:'base'|'protein'|'fresh'|'flavor'; points:number }
 export type Phase = 'intro'|'pantry'|'cook'|'result'
 export type Move = 'prep'|'heat'|'cool'|'season'|'plate'
-export type Game = { phase:Phase; mood:Mood; pantry:Ingredient[]; basket:Ingredient[]; time:number; hunger:number; heat:number; prep:number; cooked:number; seasoned:number; scorched:number; score:number; notes:string[]; moves:Move[]; ai?:ChefIdea; aiLoading:boolean; aiError:boolean }
+export type TossGrade = 'Perfect'|'Good'|'Early'|'Late'
+export type Game = { phase:Phase; mood:Mood; pantry:Ingredient[]; basket:Ingredient[]; time:number; hunger:number; heat:number; prep:number; cooked:number; seasoned:number; successfulTosses:number; scorched:number; score:number; notes:string[]; moves:Move[]; ai?:ChefIdea; aiLoading:boolean; aiError:boolean }
 export type ChefIdea = { name:string; tip:string; steps:string[]; why:string }
 export const ingredients:Ingredient[] = [
   {id:'bread',name:'Bread',emoji:'🍞',tags:['savory','sweet'],kind:'base',points:8},
@@ -38,7 +39,7 @@ export function newGame():Game {
   const anchor = pick(ingredients.filter(item => item.kind === requiredKind && item.tags.includes(mood)))
   const preferred=[anchor,...ingredients.filter(x=>x!==anchor && x.tags.includes(mood)).sort(()=>Math.random()-.5).slice(0,4)]
   const extras=ingredients.filter(x=>!preferred.includes(x)).sort(()=>Math.random()-.5).slice(0,3)
-  return {phase:'intro',mood,pantry:[...preferred,...extras].sort(()=>Math.random()-.5),basket:[],time:90,hunger:18,heat:0,prep:0,cooked:0,seasoned:0,scorched:0,score:0,notes:['The craving hits. The pantry is all you have.'],moves:[],aiLoading:false,aiError:false}
+  return {phase:'intro',mood,pantry:[...preferred,...extras].sort(()=>Math.random()-.5),basket:[],time:90,hunger:18,heat:0,prep:0,cooked:0,seasoned:0,successfulTosses:0,scorched:0,score:0,notes:['The craving hits. The pantry is all you have.'],moves:[],aiLoading:false,aiError:false}
 }
 export function tick(g:Game):Game {
   if(g.phase!=='pantry'&&g.phase!=='cook') return g
@@ -58,7 +59,7 @@ export function startCooking(g:Game):Game {
   if(g.phase!=='pantry'||g.basket.length<2) return g
   return {...g,phase:'cook',notes:['Ingredients gathered. Prep, control the pan, season, and plate.',...g.notes]}
 }
-export function move(g:Game,m:Move,grade:'Perfect'|'Early'|'Late'='Perfect'):Game {
+export function move(g:Game,m:Move,grade:TossGrade='Perfect'):Game {
   if(g.phase!=='cook') return g
   if(m==='plate') return finish(g,'You plated your improvised dish.')
   const cost={prep:6,heat:7,cool:4,season:4}[m]
@@ -69,12 +70,16 @@ export function move(g:Game,m:Move,grade:'Perfect'|'Early'|'Late'='Perfect'):Gam
   if(m==='heat'){
     next.heat=Math.min(100,g.heat+(grade==='Late'?45:grade==='Early'?18:g.mood==='sweet'?24:32))
     const overheat=next.heat>75
-    next.cooked=Math.min(100,g.cooked+(overheat?12:grade==='Perfect'?42:grade==='Early'?14:21))
+    next.cooked=Math.min(100,g.cooked+(grade==='Perfect'?42:grade==='Good'?30:grade==='Early'?14:21))
+    if(grade==='Perfect'||grade==='Good') next.successfulTosses+=1
     if(overheat || grade==='Late') next.scorched+=1
-    note=overheat?'That sizzle scorched the dish. Rest the pan to stop further damage.':'Good sizzle. Watch the heat before you go again.'
+    note=overheat?'That sizzle scorched the dish. Rest the pan to stop further damage.':grade==='Perfect'?'Perfect toss. A big, even cook.':grade==='Good'?'Good toss. The dish is cooking evenly.':grade==='Early'?'Early toss. Wait for the beat next time.':'Late toss. Rest the pan before another sizzle.'
   }
   if(m==='cool'){ next.heat=Math.max(0,g.heat-42); note='Pan rested. You have room for another sizzle.' }
-  if(m==='season'){ next.seasoned=Math.min(100,g.seasoned+(g.cooked>=30?65:30)); note=g.cooked>=30?'You tasted the dish and balanced the flavor.':'Early seasoning helped a little. Taste again once it cooks.' }
+  if(m==='season'){
+    if(g.successfulTosses>0){next.seasoned=Math.min(100,g.seasoned+(g.cooked>=30?65:30));note='You tasted the dish and balanced the flavor.'}
+    else note='Get a good toss in before seasoning to bring out the flavor.'
+  }
   next.notes=[note,...g.notes].slice(0,4)
   if(next.time===0||next.hunger===100) return finish(next,'The craving won the race to the plate.')
   return next
