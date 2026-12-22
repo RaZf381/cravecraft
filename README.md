@@ -9,11 +9,11 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The game loop and a fallback recipe work without an API key. The live AI recipe runs when deployed to Vercel with `GEMINI_API_KEY` set server-side.
+Open the local URL printed by Vite. The game loop and a fallback recipe work without an API key. The live AI recipe runs on Netlify with `GEMINI_API_KEY` set for Functions. `netlify dev` serves the function locally when configured.
 
 ## Set up the AI endpoint
 
-Create a Gemini API key in Google AI Studio. In the Vercel project, open **Settings → Environment Variables**, add `GEMINI_API_KEY` as a sensitive variable for Production and Preview, then redeploy. Never place the key in a `VITE_` variable or commit it to Git.
+Create a Gemini API key in Google AI Studio. In the Netlify project, open **Project configuration → Environment variables**, add `GEMINI_API_KEY` as a secret for the Functions scope and Production context, then redeploy. Never place the key in a `VITE_` variable or commit it to Git.
 
 The endpoint accepts 2–4 known pantry ingredients and returns a short recipe name, three steps, a cooking tip, and an explanation. It has input validation, an eight-second client timeout, and a local fallback when the AI is unavailable.
 
