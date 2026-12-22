@@ -1,32 +1,33 @@
-# React + TypeScript + Vite
+# Cravecraft — by Ship Happens
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Cravecraft is a browser game based on a real daily problem: a sudden craving when the kitchen has too few ingredients. Players pick from a random pantry, race hunger and the clock, manage heat, and turn a few ordinary items into a dish. The optional Gemini Pantry Chef invents a practical recipe from the exact ingredients the player chose.
 
-Currently, two official plugins are available:
+## Play locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the local URL printed by Vite. The game loop and a fallback recipe work without an API key. The live AI recipe runs when deployed to Vercel with `GEMINI_API_KEY` set server-side.
+
+## Set up the AI endpoint
+
+Create a Gemini API key in Google AI Studio. In the Vercel project, open **Settings → Environment Variables**, add `GEMINI_API_KEY` as a sensitive variable for Production and Preview, then redeploy. Never place the key in a `VITE_` variable or commit it to Git.
+
+The endpoint accepts 2–4 known pantry ingredients and returns a short recipe name, three steps, a cooking tip, and an explanation. It has input validation, an eight-second client timeout, and a local fallback when the AI is unavailable.
+
+## Build checks
+
+```bash
+npm run build
+npm run lint
+```
+
+## Hackathon brief
+
+**Problem:** Sudden cravings do not wait for a stocked kitchen. It is frustrating to want something specific and find only a few mismatched ingredients.
+
+**Game solution:** Cravecraft makes that constraint playable: choose what is available, improvise under time and hunger pressure, and learn how the ingredients can become a satisfying dish.
+
+Built from scratch during LARPATHON 2026. The repository was created after the official 11:45 AM IST kickoff on December 22, 2026.
