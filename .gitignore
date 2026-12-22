@@ -11,6 +11,14 @@ node_modules
 dist
 dist-ssr
 .netlify
+.agents
+.codex
+handoff/
+handoffs/
+agent-notes/
+ai-notes/
+text-notes/
+notes/
 *.local
 .env
 .env.*
