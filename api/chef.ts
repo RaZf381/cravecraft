@@ -13,7 +13,7 @@ export default async function handler(req:ApiRequest,res:ApiResponse) {
   if(!key) return res.status(503).json({error:'Chef not configured'})
   try {
     const ai=new GoogleGenAI({apiKey:key})
-    const response=await ai.models.generateContent({model:'gemini-2.5-flash',contents:`You are an inventive but practical home cook. Create a safe, simple edible dish for a ${body.mood} craving using ONLY these ingredients: ${body.ingredients.join(', ')}. Basic water and cooking oil are allowed. Pan heat in the game was ${body.heat}/100. Return JSON with name (short playful dish name), tip (one useful cooking tip), steps (exactly three short practical steps), and why (one sentence explaining how these limited ingredients solve the craving). Avoid raw egg or unsafe cooking guidance.`,config:{responseMimeType:'application/json',temperature:.7}})
+    const response=await ai.models.generateContent({model:'gemini-3.5-flash-lite',contents:`You are an inventive but practical home cook. Create a safe, simple edible dish for a ${body.mood} craving using ONLY these ingredients: ${body.ingredients.join(', ')}. Basic water and cooking oil are allowed. Pan heat in the game was ${body.heat}/100. Return JSON with name (short playful dish name), tip (one useful cooking tip), steps (exactly three short practical steps), and why (one sentence explaining how these limited ingredients solve the craving). Avoid raw egg or unsafe cooking guidance.`,config:{responseMimeType:'application/json',temperature:.7}})
     const raw=response.text
     if(!raw) throw new Error('Empty response')
     const data=JSON.parse(raw) as Record<string,unknown>
